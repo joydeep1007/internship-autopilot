@@ -60,13 +60,22 @@ Education: B.Tech CSE, UEM Kolkata, CGPA 8.23, graduating 2026
 """
 
 SEARCH_TERMS = [
+    # Full-time / Entry-level Jobs (Fresher mandatory)
+    "software developer fresher",
+    "software engineer fresher",
+    "full stack developer fresher",
+    "backend developer fresher",
+    "React developer fresher",
+    "Python developer fresher",
+    "AI ML engineer fresher",
+
+    # Internships
     "software developer intern",
-    "backend developer intern",
     "full stack developer intern",
+    "backend developer intern",
     "React developer intern",
     "Python developer intern",
     "AI ML intern",
-    "software engineer intern fresher",
 ]
 
 # ── Step 1: Scrape ─────────────────────────────────────────────────────────
@@ -119,9 +128,11 @@ def scrape_jobs() -> list[dict[str, Any]]:
     # Fresher-friendly filter
     fresher_kw = ["fresher", "intern", "0-1", "0 - 1", "trainee", "graduate",
                   "entry level", "entry-level", "junior", "student"]
-    mask = combined["description"].str.lower().str.contains(
-        "|".join(fresher_kw), na=False
+    text_corpus = (
+        combined["title"].fillna("").astype(str).str.lower() + " " +
+        combined["description"].fillna("").astype(str).str.lower()
     )
+    mask = text_corpus.str.contains("|".join(fresher_kw), na=False)
     filtered = combined[mask].drop_duplicates(subset=["id"]).head(MAX_JOBS)
     print(f"\n→ {len(filtered)} fresher-relevant listings after filter")
     return list(filtered.to_dict("records"))
@@ -150,7 +161,7 @@ Return ONLY valid JSON (no markdown, no explanation):
   "role_family": "<one of: mern|swe|python|aiml|devops|other>",
   "reason": "<one sentence why this score>",
   "key_skills": ["skill1", "skill2", "skill3"],
-  "estimated_stipend": "<e.g. ₹15,000-25,000/month or Unknown>"
+  "estimated_stipend": "<e.g. ₹15,000-25,000/month, ₹3-6 LPA, or Unknown>"
 }}
 """
     current_model = primary_model
